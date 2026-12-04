@@ -37,6 +37,10 @@ class AudioContext extends EventTarget {
     this.sampleRate = sampleRate|0;
     this.blockSize = blockSize|0;
     this.numberOfChannels = numberOfChannels|0;
+    // Array type used for the per-block audio buses. The default matches the
+    // Web Audio Float32 sample storage; a rendering context may opt into
+    // Float64 to preserve full DSP precision.
+    this._sampleArrayConstructor = defaults(opts.sampleArrayConstructor, Float32Array);
     this.currentTime = 0;
     this.currentSampleFrame = 0;
     this.state = SUSPENDED;
@@ -80,6 +84,13 @@ class AudioContext extends EventTarget {
    */
   getState() {
     return this.state;
+  }
+
+  /**
+   * @return {Function}
+   */
+  getSampleArrayConstructor() {
+    return this._sampleArrayConstructor;
   }
 
   /**

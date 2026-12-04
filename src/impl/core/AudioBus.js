@@ -16,9 +16,11 @@ class AudioBus {
    * @param {number} numberOfChannels
    * @param {number} length
    * @param {number} sampleRate
+   * @param {Function} [arrayConstructor=Float32Array]
    */
-  constructor(numberOfChannels, length, sampleRate) {
-    this.audioData = new AudioData(numberOfChannels, length, sampleRate);
+  constructor(numberOfChannels, length, sampleRate, arrayConstructor) {
+    this._arrayConstructor = arrayConstructor || Float32Array;
+    this.audioData = new AudioData(numberOfChannels, length, sampleRate, this._arrayConstructor);
     this.isSilent = true;
     this.channelInterpretation = DISCRETE;
   }
@@ -48,7 +50,7 @@ class AudioBus {
    * @param {number} numberOfChannels
    */
   setNumberOfChannels(numberOfChannels) {
-    const audioBus = new AudioBus(numberOfChannels, this.getLength(), this.getSampleRate());
+    const audioBus = new AudioBus(numberOfChannels, this.getLength(), this.getSampleRate(), this._arrayConstructor);
 
     audioBus.channelInterpretation = this.channelInterpretation;
     audioBus.sumFrom(this);

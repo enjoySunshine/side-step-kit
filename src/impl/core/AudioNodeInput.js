@@ -29,7 +29,10 @@ class AudioNodeInput {
 
     this.node = node;
     this.index = index|0;
-    this.bus = new AudioBus(numberOfChannels, node.blockSize, node.sampleRate);
+    const arrayConstructor = node.context && typeof node.context.getSampleArrayConstructor === "function"
+      ? node.context.getSampleArrayConstructor()
+      : undefined;
+    this.bus = new AudioBus(numberOfChannels, node.blockSize, node.sampleRate, arrayConstructor);
 
     this.bus.setChannelInterpretation(SPEAKERS);
     this.outputs = [];

@@ -30,7 +30,9 @@ class RenderingAudioContext extends BaseAudioContext {
     bitDepth = toValidBitDepth(bitDepth);
     floatingPoint = !!floatingPoint;
 
-    super({ sampleRate, blockSize, numberOfChannels });
+    // Offline rendering keeps full double precision through the graph and
+    // the exported AudioData so that DSP gains are not rounded to Float32.
+    super({ sampleRate, blockSize, numberOfChannels, sampleArrayConstructor: Float64Array });
 
     defineProp(this, "_format", { sampleRate, channels: numberOfChannels, bitDepth, float: floatingPoint });
     defineProp(this, "_rendered", []);
@@ -75,7 +77,7 @@ class RenderingAudioContext extends BaseAudioContext {
     const iterations = Math.ceil(duration * this.sampleRate / blockSize);
     const bufferLength = blockSize * iterations;
     const numberOfChannels = this._format.channels;
-    const buffers = nmap(numberOfChannels, () => new Float32Array(bufferLength));
+    const buffers = nmap(numberOfChannels, () => new Float64Array(bufferLength));
 
     impl.changeState(RUNNING);
 
@@ -95,7 +97,7 @@ class RenderingAudioContext extends BaseAudioContext {
     const numberOfChannels = this._format.channels;
     const length = this._rendered.reduce((length, buffers) => length + buffers[0].length, 0);
     const sampleRate = this._format.sampleRate;
-    const channelData = nmap(numberOfChannels, () => new Float32Array(length));
+    const channelData = nmap(numberOfChannels, () => new Float64Array(length));
     const audioData = { numberOfChannels, length, sampleRate, channelData };
 
     let offset = 0;

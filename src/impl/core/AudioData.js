@@ -16,12 +16,13 @@ class AudioData {
    * @param {number} numberOfChannels
    * @param {number} length
    * @param {number} sampleRate
+   * @param {Function} [arrayConstructor=Float32Array]
    */
-  constructor(numberOfChannels, length, sampleRate) {
+  constructor(numberOfChannels, length, sampleRate, arrayConstructor = Float32Array) {
     this.numberOfChannels = numberOfChannels|0;
     this.length = length|0;
     this.sampleRate = sampleRate|0;
-    this.channelData = nmap(this.numberOfChannels, () => new Float32Array(this.length));
+    this.channelData = nmap(this.numberOfChannels, () => new arrayConstructor(this.length));
   }
 }
 
